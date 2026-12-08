@@ -19,7 +19,7 @@ This policy does not cover:
 - Refer to ipso accurately, in articles, talks, courses, books, reviews, comparisons and documentation.
 - Say that your product works with, integrates with or is compatible with ipso, when that is true.
 - Name an integration or a plugin in the form "X for ipso", where X is your own name, for example "Acme exporter for ipso", as long as nothing suggests that the ipso project made it.
-- Distribute an official ipso release under the name ipso. This also covers a package built from the source of an official release with only the changes needed to build, install or run it on a platform. Say who made the package.
+- Distribute an official ipso release under the name ipso. This also covers a package built from the source of an official release with only the changes needed to build, install or run it on a platform. Say who made the package. Such a package is not an official release, and the ipso project has not signed it. Only artifacts that verify as [SECURITY.md](SECURITY.md#verifying-releases-and-accessing-sboms) describes come from the project.
 
 ## Forks, modified versions and reimplementations
 
@@ -49,8 +49,8 @@ Do not register a domain, a GitHub organization, a social media account or a pac
 EDR is an open format, and anyone may implement it without asking. A statement that software conforms to EDR is a conformance claim, whatever its wording: "EDR conformant", "EDR compliant", "conforms to EDR" and the like. Make a conformance claim only when all of these are true:
 
 1. **It names a stable version**, for example "EDR 1.2.0 conformant". Stable versions are 1.0.0 and later. Draft versions 0.1.0 and 0.2.0 cannot be claimed.
-2. **The software passes the conformance suite of that version.** Section 3 of the specification of that version, `spec/edr-vX.Y.md` in [`ipsofacto-io/edr-spec`](https://github.com/ipsofacto-io/edr-spec), defines the suite: the software accepts every positive fixture, and rejects every negative fixture with the reason code in its `.expect` file. Use the files at the git tag `vX.Y.Z` of that repository, for example [`v1.2.0`](https://github.com/ipsofacto-io/edr-spec/tree/v1.2.0).
-3. **Anyone can repeat the run.** Publish the command or the CI job that runs the suite, and the version of your software it ran on.
+2. **The software passes the conformance suite of that version.** Section 3 of the specification of that version, `spec/edr-vX.Y.md` in [`ipsofacto-io/edr-spec`](https://github.com/ipsofacto-io/edr-spec), defines the suite: the software accepts every positive fixture, and rejects every negative fixture with the reason code in its `.expect` file. Use the files at the git tag `vX.Y.Z` of that repository, for example [`v1.2.0`](https://github.com/ipsofacto-io/edr-spec/tree/v1.2.0). Each tag is signed, and `git tag -v vX.Y.Z` verifies it.
+3. **Anyone can repeat the run.** Publish the command or the CI job that runs the suite, the version of your software it ran on, and the commit that the tag pointed to.
 
 The claim belongs to the version of your software that passed. If a later version fails the suite, remove the claim from that version or fix the software. A claim for one EDR version says nothing about a later EDR version.
 
