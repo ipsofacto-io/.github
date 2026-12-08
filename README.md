@@ -14,7 +14,7 @@ GitHub automatically applies these default files to any repository in the organi
 | [`SECURITY.md`](SECURITY.md) | Private vulnerability reporting, 90-day coordinated disclosure, good-faith testing, support window, and release/SBOM verification |
 | [`.well-known/security.txt`](.well-known/security.txt) | RFC 9116 security contact file for `https://ipsoplatform.io/.well-known/security.txt` (not applied by GitHub) |
 | [`SUPPORT.md`](SUPPORT.md) | Support channels and security support window |
-| [`TRADEMARKS.md`](TRADEMARKS.md) | Use of the ipso name and logo, and the rule for claiming EDR conformance (not applied by GitHub; each public repository README links it) |
+| [`TRADEMARKS.md`](TRADEMARKS.md) | Use of the ipso name and logo, and the rule for claiming EDR conformance (not applied by GitHub; the README of each public repository that is not archived links it) |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Issue forms for bugs, features, tasks, and decision proposals |
 | [`.github/pull_request_template.md`](.github/pull_request_template.md) | Default pull request template |
 | [`scripts/`](scripts/) | Validation scripts and tests for `security.txt` and `SECURITY.md`, run on every pull request and weekly by the `security-txt` workflow |

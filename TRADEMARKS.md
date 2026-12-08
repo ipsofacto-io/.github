@@ -1,13 +1,13 @@
 # Trademark and conformance policy
 
-The ipso licenses let anyone copy the code, change it, fork it and build something new from it. This policy covers what those licenses leave out: the ipso name, the ipso logo, and the claim that software conforms to the EDR format. It lets people tell the ipso project's software from someone else's, and trust a claim of EDR conformance.
+Within the terms of each license, anyone may copy the ipso code, change it and build on it, and anyone may write a new implementation of it. This policy covers what the licenses leave out: the ipso name, the ipso logo, and the claim that software conforms to the EDR format. It lets people tell the ipso project's software from someone else's, and trust a claim of EDR conformance.
 
 ## The marks and their status
 
 - The marks are the name **ipso**, in any capitalization, and the **ipso logo**, which includes the ipso wordmark.
 - Luca Bertelli, who maintains the ipso project, holds them.
 - On 8 December 2026 neither mark is registered in any country, and no application to register them has been filed. Do not use the ® symbol with them. This file will say so when an application is filed or a registration is granted.
-- The licenses of the ipso repositories (Apache-2.0, MPL-2.0, FSL-1.1-ALv2 and CC-BY-4.0) grant no right to use the marks. This policy and written permission from the holder are the only grants.
+- The licenses of the ipso repositories (Apache-2.0, MPL-2.0, FSL-1.1-ALv2 and CC-BY-4.0) grant no right to use the marks, beyond describing where the work comes from and reproducing its notices. This policy and written permission from the holder are the only other grants.
 
 This policy does not cover:
 
@@ -23,16 +23,16 @@ This policy does not cover:
 
 ## Forks, modified versions and reimplementations
 
-The licenses allow you to fork ipso, change it, or write a new implementation of it. Whether a person or an AI agent wrote the code, the result is not ipso, and it must not use the marks as its own.
+You may fork ipso or change it within the terms of its license, and anyone may write a new implementation of it. Whether a person or an AI agent wrote the code, the result is not ipso, and it must not use the marks as its own.
 
-- Give it a name that is not ipso and is not confusingly similar to ipso, such as ipso with a prefix or a suffix ("OpenIpso", "ipso-ce", "Ipso2"). This applies to the product name, the binary or command name, the package name and the container image name.
+- Give it a name that is not ipso and is not confusingly similar to ipso. A name that adds a prefix or a suffix to ipso, such as "OpenIpso", "ipso-ce" or "Ipso2", is confusingly similar. This applies to the product name, the binary or command name, the package name and the container image name.
 - Remove the ipso logo.
 - You may say in its description, not in its name, that it is "based on ipso", "a fork of ipso" or "compatible with ipso", when that is true.
 - Do not say or suggest that the ipso project made, endorses, certifies or supports it.
-- You may keep technical identifiers that compatibility needs, such as reading the `.ipso/` directory or the `IPSO_` environment variables.
+- You may keep technical identifiers that compatibility needs, such as reading the `.ipso/` directory or the `IPSO_` environment variables. The command name is not such an identifier.
 - Keep the copyright and license notices that the license requires. Keeping them is not a use of the marks.
 
-A modified version that you use only inside your organization, and do not distribute or offer as a service, may keep the name.
+A package that the section above allows is not a modified version under this rule. A modified version that you use only inside your organization, and do not distribute or offer as a service, may keep the name.
 
 A hosted service follows the same rules. A service that runs an official ipso release may say that it runs ipso, when the license of that release allows the service, and it must not use ipso as its own name.
 
