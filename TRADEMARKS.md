@@ -25,7 +25,7 @@ This policy does not cover:
 
 You may fork ipso or change it within the terms of its license, and anyone may write a new implementation of it. Whether a person or an AI agent wrote the code, the result is not ipso, and it must not use the marks as its own.
 
-- Give it a name that is not ipso and is not confusingly similar to ipso. A name that adds a prefix or a suffix to ipso, such as "OpenIpso", "ipso-ce" or "Ipso2", is confusingly similar. This applies to the product name, the binary or command name, the package name and the container image name.
+- Give it a name that is not ipso and is not confusingly similar to ipso. For a fork, a modified version or a reimplementation, a name that adds a prefix or a suffix to ipso, such as "OpenIpso", "ipso-ce" or "Ipso2", is confusingly similar. This applies to the product name, the binary or command name, the package name and the container image name.
 - Remove the ipso logo.
 - You may say in its description, not in its name, that it is "based on ipso", "a fork of ipso" or "compatible with ipso", when that is true.
 - Do not say or suggest that the ipso project made, endorses, certifies or supports it.
