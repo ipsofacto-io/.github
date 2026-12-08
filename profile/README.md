@@ -37,3 +37,4 @@ AI coding agents now write a growing share of production changes, yet rules file
 - **Questions and ideas:** [GitHub Discussions](https://github.com/ipsofacto-io/ipso/discussions)
 - **Contributing:** [CONTRIBUTING.md](https://github.com/ipsofacto-io/.github/blob/main/CONTRIBUTING.md)
 - **Security reports:** [SECURITY.md](https://github.com/ipsofacto-io/.github/blob/main/SECURITY.md)
+- **Trademarks and EDR conformance claims:** [TRADEMARKS.md](https://github.com/ipsofacto-io/.github/blob/main/TRADEMARKS.md)
