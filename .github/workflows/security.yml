@@ -97,14 +97,13 @@ jobs:
           sarif_file: ${{ runner.temp }}/semgrep.sarif
           category: semgrep
 
-  codeql:
+  codeql-detect:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    permissions:
-      actions: read
-      contents: read
-      packages: read
-      security-events: write
+    timeout-minutes: 5
+    outputs:
+      scan: ${{ steps.visibility.outputs.scan }}
+      matrix: ${{ steps.detect.outputs.matrix }}
+      has_languages: ${{ steps.detect.outputs.has_languages }}
     steps:
       - name: Skip private repositories
         id: visibility
@@ -128,71 +127,101 @@ jobs:
         if: steps.visibility.outputs.scan == 'true'
         run: |
           set -euo pipefail
-          languages=""
-          compiled="false"
-          add() {
-            if [ -n "$languages" ]; then
-              languages="${languages},$1"
-            else
-              languages="$1"
-            fi
-          }
           files="$(git ls-files)"
+          entries=()
+          add() {
+            entries+=("{\"language\":\"$1\",\"build_mode\":\"$2\"}")
+          }
+          if printf '%s\n' "$files" | grep -Eq '^\.github/workflows/.*\.ya?ml$'; then
+            add actions none
+          fi
           if printf '%s\n' "$files" | grep -Eq '\.py$'; then
-            add python
+            add python none
           fi
           if printf '%s\n' "$files" | grep -Eq '\.(js|jsx|mjs|cjs|ts|tsx)$'; then
-            add javascript-typescript
+            add javascript-typescript none
           fi
           if printf '%s\n' "$files" | grep -Eq '\.rb$'; then
-            add ruby
+            add ruby none
           fi
           if printf '%s\n' "$files" | grep -Eq '\.go$'; then
-            compiled="true"
-            add go
+            add go autobuild
           fi
           if printf '%s\n' "$files" | grep -Eq '\.(java|kt|kts)$'; then
-            compiled="true"
-            add java-kotlin
+            add java-kotlin autobuild
+          fi
+          if printf '%s\n' "$files" | grep -Eq '\.rs$'; then
+            add rust none
           fi
           if printf '%s\n' "$files" | grep -Eq '\.(c|cc|cpp|cxx|h|hpp)$'; then
-            compiled="true"
-            add c-cpp
+            add c-cpp autobuild
           fi
           if printf '%s\n' "$files" | grep -Eq '\.cs$'; then
-            compiled="true"
-            add csharp
+            add csharp autobuild
           fi
           if printf '%s\n' "$files" | grep -Eq '\.swift$'; then
-            compiled="true"
-            add swift
+            add swift autobuild
           fi
-          build_mode=""
-          if [ -n "$languages" ] && [[ "$languages" != *,* ]]; then
-            if [ "$compiled" = "false" ]; then
-              build_mode="none"
-            else
-              build_mode="autobuild"
-            fi
-          fi
-          if [ -z "$languages" ]; then
+          if [ "${#entries[@]}" -eq 0 ]; then
+            echo "has_languages=false" >> "$GITHUB_OUTPUT"
+            echo "matrix=[]" >> "$GITHUB_OUTPUT"
             echo "No supported CodeQL language. Skipping analysis."
           else
-            echo "CodeQL languages: ${languages} (build mode: ${build_mode:-default})"
+            joined="$(IFS=,; printf '%s' "${entries[*]}")"
+            echo "has_languages=true" >> "$GITHUB_OUTPUT"
+            echo "matrix=[${joined}]" >> "$GITHUB_OUTPUT"
+            echo "CodeQL matrix: [${joined}]"
           fi
-          echo "languages=${languages}" >> "$GITHUB_OUTPUT"
-          echo "build_mode=${build_mode}" >> "$GITHUB_OUTPUT"
+
+  codeql-scan:
+    needs: codeql-detect
+    if: needs.codeql-detect.outputs.scan == 'true' && needs.codeql-detect.outputs.has_languages == 'true'
+    runs-on: ${{ matrix.language == 'swift' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.codeql-detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Initialize CodeQL
-        if: steps.detect.conclusion == 'success' && steps.detect.outputs.languages != '' && steps.detect.outputs.build_mode != ''
         uses: github/codeql-action/init@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4.39.0
         with:
-          languages: ${{ steps.detect.outputs.languages }}
-          build-mode: ${{ steps.detect.outputs.build_mode }}
-      - name: Initialize CodeQL
-        if: steps.detect.conclusion == 'success' && steps.detect.outputs.languages != '' && steps.detect.outputs.build_mode == ''
-        uses: github/codeql-action/init@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4.39.0
-        with:
-          languages: ${{ steps.detect.outputs.languages }}
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build_mode }}
       - name: Analyze
-        if: steps.detect.conclusion == 'success' && steps.detect.outputs.languages != ''
         uses: github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4.39.0
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  codeql:
+    needs: [codeql-detect, codeql-scan]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify CodeQL results
+        env:
+          DETECT_RESULT: ${{ needs.codeql-detect.result }}
+          SCAN_RESULT: ${{ needs.codeql-scan.result }}
+          SCAN_ENABLED: ${{ needs.codeql-detect.outputs.scan }}
+          HAS_LANGUAGES: ${{ needs.codeql-detect.outputs.has_languages }}
+        run: |
+          set -euo pipefail
+          if [ "$DETECT_RESULT" != "success" ]; then
+            echo "codeql-detect finished with ${DETECT_RESULT}" >&2
+            exit 1
+          fi
+          if [ "$SCAN_ENABLED" = "true" ] && [ "$HAS_LANGUAGES" = "true" ]; then
+            if [ "$SCAN_RESULT" != "success" ]; then
+              echo "codeql-scan finished with ${SCAN_RESULT}" >&2
+              exit 1
+            fi
+          fi
