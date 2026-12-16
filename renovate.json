@@ -9,6 +9,7 @@
   "semanticCommits": "enabled",
   "automerge": true,
   "automergeStrategy": "squash",
+  "platformAutomerge": false,
   "schedule": ["before 9am on monday"],
   "packageRules": [
     {
