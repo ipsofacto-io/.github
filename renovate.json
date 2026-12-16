@@ -28,6 +28,26 @@
       "enabled": false
     },
     {
+      "description": "TypeScript majors wait for a person, because openapi-typescript and typescript-eslint support a new TypeScript major only some time after it ships",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "7 days",
+      "enabled": false
+    },
+    {
+      "description": "The examples tools are the exact versions that the ipso release in its workflows requires, so they move with that release",
+      "matchRepositories": ["ipsofacto-io/examples"],
+      "matchFileNames": [".github/tools/**"],
+      "enabled": false
+    },
+    {
+      "description": "Python in the examples workflows only runs that pinned Semgrep, so it moves with the ipso release too",
+      "matchRepositories": ["ipsofacto-io/examples"],
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "Group Go minor and major updates",
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["minor", "major"],
