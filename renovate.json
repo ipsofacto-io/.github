@@ -31,6 +31,7 @@
       "description": "TypeScript majors wait for a person, because openapi-typescript and typescript-eslint support a new TypeScript major only some time after it ships",
       "matchPackageNames": ["typescript"],
       "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "7 days",
       "enabled": false
     },
     {
