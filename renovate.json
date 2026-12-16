@@ -9,6 +9,7 @@
   "semanticCommits": "enabled",
   "automerge": true,
   "automergeStrategy": "squash",
+  "schedule": ["before 9am on monday"],
   "packageRules": [
     {
       "description": "Skip every update that is not minor or major",
