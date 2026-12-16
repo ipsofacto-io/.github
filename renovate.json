@@ -6,6 +6,9 @@
     "enabled": false
   },
   "minimumReleaseAge": "3 days",
+  "semanticCommits": "enabled",
+  "automerge": true,
+  "automergeStrategy": "squash",
   "packageRules": [
     {
       "description": "Skip every update that is not minor or major",
@@ -23,36 +26,32 @@
       "enabled": false
     },
     {
-      "description": "Group Go minor and major updates for review",
+      "description": "Group Go minor and major updates",
       "matchManagers": ["gomod"],
       "matchUpdateTypes": ["minor", "major"],
       "groupName": "go minor and major",
-      "groupSlug": "go-minor-major",
-      "automerge": false
+      "groupSlug": "go-minor-major"
     },
     {
-      "description": "Group GitHub Actions minor and major updates for review",
+      "description": "Group GitHub Actions minor and major updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "major"],
       "groupName": "github actions minor and major",
-      "groupSlug": "github-actions-minor-major",
-      "automerge": false
+      "groupSlug": "github-actions-minor-major"
     },
     {
-      "description": "Group Dockerfile minor and major updates for review",
+      "description": "Group Dockerfile minor and major updates",
       "matchManagers": ["dockerfile"],
       "matchUpdateTypes": ["minor", "major"],
       "groupName": "dockerfile minor and major",
-      "groupSlug": "dockerfile-minor-major",
-      "automerge": false
+      "groupSlug": "dockerfile-minor-major"
     },
     {
-      "description": "Group minor and major updates from other managers for review",
+      "description": "Group minor and major updates from other managers",
       "matchUpdateTypes": ["minor", "major"],
       "matchManagers": ["!gomod", "!github-actions", "!dockerfile"],
       "groupName": "other minor and major",
-      "groupSlug": "other-minor-major",
-      "automerge": false
+      "groupSlug": "other-minor-major"
     }
   ]
 }
