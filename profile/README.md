@@ -11,14 +11,14 @@
 
 Architecture and infrastructure decisions usually end up buried in ADRs, pull request threads, and chat logs. Nothing enforces them, and nobody can prove which rules were in force when a change shipped.
 
-AI coding agents now write a growing share of production changes, yet rules files only guide them probabilistically. ipso closes that gap by turning binding decisions into deterministic, auditable checks.
+AI coding agents now write a growing share of production changes, yet rules files only guide them probabilistically. ipso closes that gap by turning binding decisions into auditable checks: deterministic rules where you can write them, and model checks for decisions that take judgment.
 
 ## How it works
 
 1. **Record decisions as code:** Write explicit, owned, scoped, and time-bounded Engineering Decision Records (EDRs) in Markdown.
 2. **Compile into checks you already run:** Compile EDR checks for OPA/Conftest, Semgrep, dependency-cruiser, ArchUnit, import-linter, ESLint, Checkov, Kyverno, Gatekeeper, and security scanners.
 3. **Enforce everywhere:** Run checks on pull requests, in CI, on `terraform plan` (plus Pulumi, CloudFormation, CDK, and Bicep), and locally before an AI coding agent writes to a file.
-4. **Keep humans in charge:** LLMs can propose decisions and draft checks, humans approve them, and only deterministic checks block changes.
+4. **Keep humans in charge:** LLMs can propose decisions and draft checks, and humans approve them. A model check blocks a change only when the decision's owner chose it.
 
 ## Repositories
 
