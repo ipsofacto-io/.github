@@ -36,7 +36,7 @@ We do not run a hosted service for this software, so test only against copies yo
 
 ## Machine-readable contact
 
-The same contact is published as an RFC 9116 [security.txt](https://github.com/ipsofacto-io/.github/blob/main/.well-known/security.txt) in `ipsofacto-io/.github`. It is served at `https://ipsoplatform.io/.well-known/security.txt` once the site is live. Until then that file is the source. The file is not signed. Rely on the HTTPS address and the `Canonical` field.
+The same contact is published as an RFC 9116 [security.txt](https://github.com/ipsofacto-io/.github/blob/main/.well-known/security.txt) in `ipsofacto-io/.github`. That file is the source, and [`https://ipsoplatform.io/.well-known/security.txt`](https://ipsoplatform.io/.well-known/security.txt) serves a copy of it. The file is not signed. Rely on the HTTPS address and the `Canonical` field.
 
 ## Support period and security updates
 

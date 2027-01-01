@@ -12,7 +12,11 @@ SECURITY.md is not parsed here. A hand-written Markdown parser disagrees with th
 what the renderer shows. So the file is rendered by GitHub's own Markdown API, in both of its modes, and each
 rendering must contain a link to the Contact URL with visible text. That needs api.github.com. GITHUB_TOKEN, when
 set, is sent only there, to raise the rate limit. A failed call is retried and then fails the check.
+
+With --live, only the public address is checked: it must return this repository's security.txt, byte for byte. The
+site serves a copy, so this finds a copy that was not updated after a renewal. No token is sent.
 """
+import argparse
 import http.client
 import json
 import os
@@ -42,6 +46,7 @@ RETRY_DELAYS = (10, 30)  # seconds before the second and the third attempt
 RETRY_STATUS = {403, 429, 500, 502, 503, 504}  # a rate limit answers 403 or 429
 REQUEST_TIMEOUT = 15
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024
+MAX_LIVE_BYTES = 64 * 1024
 # Elements whose text a browser shows. Text inside any other element does not count as visible: rp, template,
 # script, style, svg and an element this list does not know are all treated as hidden.
 VISIBLE_ELEMENTS = frozenset(
@@ -258,6 +263,54 @@ def check_security_md(security_md, token=None, renderer=render):
     return errors
 
 
+def check_live(expected, opener=NO_REDIRECT_OPENER.open, sleep=time.sleep):
+    """Return a list of problems with the file at the public address. It must equal the expected bytes."""
+    problem = "no attempt was made"
+    for attempt in range(ATTEMPTS):
+        if attempt:
+            sleep(RETRY_DELAYS[attempt - 1])
+        request = urllib.request.Request(CANONICAL, headers={"User-Agent": "security-txt-check"})
+        try:
+            with opener(request, timeout=REQUEST_TIMEOUT) as response:
+                status = response.status
+                content_type = response.headers.get_content_type()
+                charset = response.headers.get_content_charset()
+                data = response.read(MAX_LIVE_BYTES + 1)
+        except urllib.error.HTTPError as error:
+            problem = f"HTTP {error.code}"
+            if error.code not in RETRY_STATUS:
+                break
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            problem = type(error).__name__
+        else:
+            errors = []
+            if status != 200:
+                errors.append(f"{CANONICAL} answered HTTP {status}, not 200")
+            if (content_type, charset) != ("text/plain", "utf-8"):
+                errors.append(f"{CANONICAL} must be text/plain with charset utf-8")
+            if data != expected:
+                errors.append(f"{CANONICAL} is not the file in this repository: update the copy that the site serves")
+            return errors
+    return [f"{CANONICAL} failed after {attempt + 1} attempt(s): {problem}"]
+
+
+def main_live():
+    try:
+        errors = check_live((ROOT / ".well-known" / "security.txt").read_bytes())
+    except OSError as error:
+        errors = [f"cannot read .well-known/security.txt: {type(error).__name__}"]
+    return report(errors, "the live file is the file in this repository")
+
+
+def report(errors, success):
+    for error in errors:
+        print(f"security.txt: {error}", file=sys.stderr)
+    if errors:
+        return 1
+    print(f"security.txt: {success}")
+    return 0
+
+
 def main():
     errors = []
     try:
@@ -270,13 +323,10 @@ def main():
         errors.append(f"cannot read SECURITY.md: {type(error).__name__}")
     else:
         errors += check_security_md(security_md, os.environ.get("GITHUB_TOKEN", "").strip() or None)
-    for error in errors:
-        print(f"security.txt: {error}", file=sys.stderr)
-    if errors:
-        return 1
-    print("security.txt: ok")
-    return 0
+    return report(errors, "ok")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description="Check security.txt and how GitHub renders SECURITY.md.")
+    parser.add_argument("--live", action="store_true", help="only compare the public address with this repository's file")
+    sys.exit(main_live() if parser.parse_args().live else main())
