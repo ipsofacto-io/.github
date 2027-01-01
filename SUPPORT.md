@@ -32,7 +32,7 @@ Maintainers post releases and changes in the Announcements category of each repo
 Maintainers moderate under the [Code of Conduct](https://github.com/ipsofacto-io/.github/blob/main/CODE_OF_CONDUCT.md). To report someone's behavior, use the contact in its Enforcement section, not a public post.
 
 - **Moved:** a post in the wrong category, or a bug report that belongs in an issue.
-- **Hidden or deleted:** spam, advertising, personal data, secrets, and anything that breaks the Code of Conduct. If you posted a secret, revoke it. Deleting the post is not enough.
+- **Hidden or deleted:** spam, advertising, personal data, secrets, and anything that breaks the Code of Conduct. If you posted a secret, revoke it. Deleting the post is not enough. If you see someone else's, don't reply or quote it: tell the maintainers through the private route in the [security policy](https://github.com/ipsofacto-io/.github/blob/main/SECURITY.md).
 - **Hidden and continued in private:** a vulnerability posted in public.
 - **Locked:** a discussion that has stopped being useful to the people in it.
 
