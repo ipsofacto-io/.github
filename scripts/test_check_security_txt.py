@@ -1,7 +1,14 @@
+import contextlib
+import http.client
+import inspect
+import io
 import signal
 import tempfile
 import unittest
+import unittest.mock
+import urllib.error
 from datetime import datetime, timezone
+from email.message import Message
 from pathlib import Path
 
 import check_security_txt as cst
@@ -225,6 +232,108 @@ class RunThroughFiles(unittest.TestCase):
 
     def test_line_separator_bytes_are_refused(self):
         self.assertRefused(replace("# comment", "# comment" + chr(0x2028)).encode("utf-8"))
+
+
+class LiveResponse:
+    def __init__(self, body, status=200, content_type="text/plain; charset=utf-8"):
+        self.body = body
+        self.status = status
+        self.headers = Message()
+        self.headers["Content-Type"] = content_type
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, size=-1):
+        return self.body if size < 0 else self.body[:size]
+
+
+class CheckLive(unittest.TestCase):
+    """The public address, with the HTTP opener and the sleep replaced. No network."""
+
+    FILE = b"Contact: https://example.test/\n"
+
+    def live(self, *outcomes):
+        self.requests = []
+        self.delays = []
+        queue = list(outcomes)
+
+        def opener(request, timeout=None):
+            self.requests.append((request, timeout))
+            outcome = queue.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+        return cst.check_live(self.FILE, opener, self.delays.append)
+
+    def http_error(self, code):
+        error = urllib.error.HTTPError(cst.CANONICAL, code, "no", Message(), io.BytesIO())
+        self.addCleanup(error.close)
+        return error
+
+    def assertOneError(self, errors, fragment):
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(fragment, errors[0])
+
+    def test_the_same_file(self):
+        self.assertEqual(self.live(LiveResponse(self.FILE)), [])
+        request, timeout = self.requests[0]
+        self.assertEqual(request.full_url, "https://ipsoplatform.io/.well-known/security.txt")
+        self.assertEqual(request.get_method(), "GET")
+        self.assertIsNone(request.get_header("Authorization"))
+        self.assertEqual(timeout, cst.REQUEST_TIMEOUT)
+
+    def test_a_different_file(self):
+        self.assertOneError(self.live(LiveResponse(self.FILE + b"\n")), "update the copy")
+
+    def test_changed_line_ends_are_a_difference(self):
+        self.assertOneError(self.live(LiveResponse(self.FILE.replace(b"\n", b"\r\n"))), "update the copy")
+
+    def test_a_missing_file_is_not_retried(self):
+        self.assertOneError(self.live(self.http_error(404)), "after 1 attempt(s): HTTP 404")
+
+    def test_a_redirect_is_not_followed(self):
+        self.assertOneError(self.live(self.http_error(302)), "after 1 attempt(s): HTTP 302")
+        default = inspect.signature(cst.check_live).parameters["opener"].default
+        self.assertEqual(default, cst.NO_REDIRECT_OPENER.open)
+
+    def test_another_success_status(self):
+        self.assertOneError(self.live(LiveResponse(self.FILE, status=203)), "HTTP 203")
+
+    def test_a_wrong_content_type(self):
+        for content_type in ("text/html; charset=utf-8", "text/plain", "text/plain; charset=latin-1"):
+            with self.subTest(content_type):
+                self.assertOneError(self.live(LiveResponse(self.FILE, content_type=content_type)), "text/plain")
+
+    def test_a_large_answer_is_cut_and_refused(self):
+        self.assertOneError(self.live(LiveResponse(self.FILE + b"x" * (cst.MAX_LIVE_BYTES + 10))), "update the copy")
+
+    def test_a_server_error_is_retried(self):
+        self.assertEqual(self.live(self.http_error(503), LiveResponse(self.FILE)), [])
+        self.assertEqual(self.delays, [10])
+
+    def test_a_connection_that_keeps_failing(self):
+        errors = self.live(TimeoutError(), http.client.IncompleteRead(b""), OSError("no route"))
+        self.assertOneError(errors, "after 3 attempt(s): OSError")
+        self.assertEqual(self.delays, [10, 30])
+
+    def test_main_live(self):
+        for problems, code in (([], 0), (["wrong"], 1)):
+            with self.subTest(code), tempfile.TemporaryDirectory() as root:
+                (Path(root) / ".well-known").mkdir()
+                (Path(root) / ".well-known" / "security.txt").write_bytes(self.FILE)
+                with (
+                    unittest.mock.patch.object(cst, "ROOT", Path(root)),
+                    unittest.mock.patch.object(cst, "check_live", return_value=problems) as check,
+                    contextlib.redirect_stdout(io.StringIO()),
+                    contextlib.redirect_stderr(io.StringIO()),
+                ):
+                    self.assertEqual(cst.main_live(), code)
+                check.assert_called_once_with(self.FILE)
 
 
 class PathologicalInput(unittest.TestCase):

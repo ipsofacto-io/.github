@@ -5,7 +5,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "40 6 * * 1" # 06:40 UTC Monday: fails 30 days before Expires
+    - cron: "40 6 * * 1" # 06:40 UTC Monday: fails 30 days before Expires, or when the site serves another file
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,3 +31,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/check_security_txt.py
+      - name: Compare the live file with this one
+        # Not on a pull request or a push: a renewal reaches the site after it is merged here.
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: python3 scripts/check_security_txt.py --live
